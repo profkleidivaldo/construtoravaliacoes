@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Construtor de Avaliações Personalizadas</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Construtor de Avaliações — Bancos Múltiplos</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.4.21/mammoth.browser.min.js"></script>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#fff; --accent:#0066cc; --muted:#64748b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:'Poppins',sans-serif; background:var(--bg); color:#123;
+    height:100vh; display:flex; flex-direction:column;
+  }
+  header{
+    background:var(--accent); color:white; padding:12px 16px; font-weight:600; text-align:center;
+  }
+  .app{
+    display:flex; flex:1; overflow:hidden;
+  }
+
+  /* left panel */
+  .left {
+    width:34%; background:var(--card); border-right:1px solid #e6eef8; padding:14px; overflow:auto;
+  }
+  .tabs { display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 14px; }
+  .tab {
+    padding:8px 12px; background:#eef6ff; border-radius:8px; color:var(--accent); cursor:pointer; font-weight:600;
+    border:1px solid rgba(0,102,204,0.08);
+  }
+  .tab.active { background:var(--accent); color: #fff; box-shadow: 0 3px 8px rgba(0,102,204,0.12); }
+
+  .uploader { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  input[type=file]{ padding:6px; border-radius:6px; }
+  .banks-note{ font-size:13px; color:var(--muted); margin-bottom:8px; }
+
+  /* question list */
+  .questionsList { border:1px dashed #e2e8f0; border-radius:8px; padding:8px; min-height:300px; background:#fff; }
+  .questionCard { border-radius:8px; padding:8px; margin:8px 0; border:1px solid #eef2f7; background:#fbfeff; cursor:text; }
+  .questionCard:hover { background:#f0f9ff; }
+
+  /* right panel */
+  .right { flex:1; padding:14px; overflow:auto; display:flex; flex-direction:column; gap:12px; }
+  .headerForm { background:var(--card); border:1px solid #e6eef8; padding:12px; border-radius:8px; }
+  .headerForm input{ width:100%; padding:8px; margin:6px 0; border-radius:6px; border:1px solid #dbeafe; }
+
+  .preview {
+  flex:1;
+  min-height: 600px; /* antes não tinha; ajuste como quiser */
+  background: var(--card);
+  border:1px dashed #c7defa;
+  padding:12px;
+  border-radius:8px;
+  overflow:auto;
+}
+  .previewItem { border-radius:8px; padding:8px; margin-bottom:10px; background:#ffffff; border:1px solid #e6eef8; position:relative; }
+  .previewToolbar{ position:absolute; right:8px; top:8px; display:flex; gap:6px; }
+  .smallBtn{ background:#334155; color:white; border:none; padding:6px 8px; border-radius:6px; cursor:pointer; font-size:13px; }
+  .smallBtn.danger{ background:#dc3545; }
+  .editableArea{ padding:6px; border:1px dashed #d1e8ff; border-radius:6px; background:#fff; min-height:30px; }
+
+  .controls { display:flex; justify-content:flex-end; gap:8px; padding-top:6px; }
+  .mainBtn { background:var(--accent); color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
+
+  footer{ font-size:13px; color:var(--muted); text-align:center; padding:8px 0; }
+</style>
+</head>
+<body>
+<header>Construtor de Avaliações </header>
+
+<div class="app">
+  <aside class="left">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="uploader">
+        <input id="fileInput" type="file" multiple accept=".doc,.docx" />
+      </div>
+    </div>
+    <div class="banks-note">Carregue um ou mais arquivos (.docx). Cada arquivo vira uma aba (banco). Navegue na aba e selecione trechos com o mouse.</div>
+
+    <div class="tabs" id="tabs"></div>
+
+    <div>
+      <div style="font-weight:600; margin:6px 0;">Lista de Questões (clique e selecione trecho)</div>
+      <div class="questionsList" id="questionsList"></div>
+    </div>
+  </aside>
+
+  <section class="right">
+    <div class="headerForm">
+      <label><strong>Escola</strong></label>
+      <input id="escola" placeholder="Ex.: Escola Municipal João XXIII">
+      <div style="display:flex;gap:8px;">
+        <div style="flex:1">
+          <label><strong>Disciplina</strong></label>
+          <input id="disciplina" placeholder="Ex.: Matemática">
+        </div>
+        <div style="flex:1">
+          <label><strong>Turma</strong></label>
+          <input id="turma" placeholder="Ex.: 7º A">
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <div style="flex:1">
+          <label><strong>Aluno</strong></label>
+          <input id="aluno" placeholder="Nome do aluno (opcional)">
+        </div>
+        <div style="flex:1">
+          <label><strong>Data</strong></label>
+          <input id="data" placeholder="dd/mm/aaaa">
+        </div>
+      </div>
+    </div>
+
+    <div style="font-weight:600;">Pré-visualização da Avaliação (edite, reordene deletando e gerando o DOC)</div>
+    <div class="preview" id="preview"></div>
+
+    <div class="controls">
+      <button class="mainBtn" id="generateBtn">📄 Gerar Avaliação (.doc)</button>
+    </div>
+  </section>
+</div>
+
+<footer>Selecione textos/imagens dentro das questões do banco. Depois clique em um botão ✏️ para editar e 🗑️ para excluir.</footer>
+
+<script>
+/* ---------- Estado ---------- */
+const fileInput = document.getElementById('fileInput');
+const tabsEl = document.getElementById('tabs');
+const questionsList = document.getElementById('questionsList');
+const previewEl = document.getElementById('preview');
+
+let docs = {};            // { docId: {questions: [html,...], seenSrc:Set } }
+let currentDocId = null;
+let previewItems = [];    // array de {id, html}
+
+/* ---------- Helpers ---------- */
+const uid = (p='id') => p + Math.random().toString(36).slice(2,9);
+
+function normalizeImgSrc(src){
+  if(!src) return src;
+  if(src.startsWith('data:image')) {
+    // trim base64 to signature to avoid tiny header differences while keeping uniqueness coarse
+    return src.slice(0,150);
+  }
+  return src;
+}
+
+/* ---------- Upload múltiplo e parsing (com mammoth) ---------- */
+fileInput.addEventListener('change', async (ev) => {
+  const files = Array.from(ev.target.files || []);
+  for (const file of files) {
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      // usar mammoth com imagens inline (base64)
+      const result = await mammoth.convertToHtml({
+        arrayBuffer,
+        convertImage: mammoth.images.inline(function(element){
+          return element.read("base64").then(function(imageBuffer){
+            return { src: "data:" + element.contentType + ";base64," + imageBuffer };
+          });
+        })
+      });
+      // limpar duplicatas e separar questões
+      const docName = file.name.replace(/\.[^/.]+$/,'');
+      const cleaned = removeDuplicateImagesPerDoc(result.value);
+      const questions = parseQuestionsFromHTML(cleaned);
+      docs[docName] = { questions, seenSrc: null }; // seenSrc no parsing
+    } catch (err) {
+      console.error('Erro ao processar', file.name, err);
+      alert('Erro ao processar '+ file.name +': ' + err.message);
+    }
+  }
+
+  renderTabs();
+  // abre primeira aba carregada
+  const first = Object.keys(docs)[0];
+  if(first) showTab(first);
+});
+
+/* Remove imagens duplicadas produzidas pelo mammoth dentro do mesmo documento (primeira ocorrência mantida) */
+function removeDuplicateImagesPerDoc(html){
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  const seen = new Set();
+  const imgs = Array.from(div.querySelectorAll('img'));
+  for(const img of imgs){
+    const src = normalizeImgSrc(img.getAttribute('src'));
+    if(!src) continue;
+    if(seen.has(src)){
+      // remove duplicate node
+      img.remove();
+    } else {
+      seen.add(src);
+    }
+  }
+  return div.innerHTML;
+}
+
+/* parse: identifica inícios de questões por padrão (1., 1) ou "Questão 1") e agrupa nós mantendo ordem texto+img */
+function parseQuestionsFromHTML(html){
+  const container = document.createElement('div');
+  container.innerHTML = html;
+  // pegar todos os nós de bloco relevantes: p, div, img, li
+  const nodes = Array.from(container.childNodes).filter(n => {
+    // incluir nós de texto também se não vazios
+    if(n.nodeType === 3) return n.textContent.trim() !== '';
+    if(n.nodeType === 1) return ['P','DIV','IMG','LI','OL','UL','TABLE'].includes(n.tagName);
+    return false;
+  });
+
+  const questions = [];
+  let current = document.createElement('div');
+  current.className = 'questionCard';
+
+  nodes.forEach(node => {
+    // detectar início por regex em texto do nó
+    const text = node.textContent?.trim() || '';
+    const isStart = /^\s*(?:Quest(?:ã|ao)|Q|[0-9]{1,3})\s*[\.\):-]/i.test(text) || /^\d+\s*[\.\)]/.test(text);
+    if(isStart && current.innerHTML.trim() !== ''){
+      questions.push(current.innerHTML);
+      current = document.createElement('div');
+      current.className = 'questionCard';
+    }
+    // anexar uma cópia segura do nó
+    current.appendChild(node.cloneNode(true));
+  });
+  if(current.innerHTML.trim() !== '') questions.push(current.innerHTML);
+  // final: return array de html strings
+  return questions;
+}
+
+/* ---------- UI: abas e lista de questões ---------- */
+function renderTabs(){
+  tabsEl.innerHTML = '';
+  Object.keys(docs).forEach((docId, idx) => {
+    const t = document.createElement('div');
+    t.className = 'tab' + (idx===0 ? ' active' : '');
+    t.textContent = docId;
+    t.dataset.doc = docId;
+    t.addEventListener('click', ()=> showTab(docId));
+    tabsEl.appendChild(t);
+  });
+}
+
+function showTab(docId){
+  currentDocId = docId;
+  // highlight tab
+  Array.from(tabsEl.children).forEach(ch => ch.classList.toggle('active', ch.dataset.doc === docId));
+  // render questions
+  questionsList.innerHTML = '';
+  const list = docs[docId]?.questions || [];
+  list.forEach((html, idx) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'questionCard';
+    wrapper.innerHTML = html;
+    // small hint for selection
+    const hint = document.createElement('div');
+    hint.style.fontSize='12px'; hint.style.color='var(--muted)'; hint.style.marginTop='6px';
+    hint.textContent = 'Selecione o trecho desejado (texto e/ou imagem) dentro desta caixa para adicionar à prova.';
+    wrapper.appendChild(hint);
+    questionsList.appendChild(wrapper);
+  });
+}
+
+/* ---------- Seleção manual: só adiciona o conteúdo realmente selecionado ---------- */
+/* Observação: ouvimos mouseup no questionsList para capturar seleção apenas quando dentro da lista */
+questionsList.addEventListener('mouseup', () => {
+  const sel = window.getSelection();
+  if(!sel || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0);
+  // garantir que a seleção está dentro do questionsList
+  if(!questionsList.contains(range.commonAncestorContainer)) return;
+  // clonar conteúdo selecionado
+  const temp = document.createElement('div');
+  temp.appendChild(range.cloneContents());
+  // remover imagens duplicadas que possam ter sido clonadas por nuances (verificação por src)
+  dedupeImagesInElement(temp);
+  const html = temp.innerHTML.trim();
+  if(html) addPreviewItem(html);
+  sel.removeAllRanges();
+});
+
+/* remove imagens com src repetido dentro do fragmento */
+function dedupeImagesInElement(el){
+  const seen = new Set();
+  Array.from(el.querySelectorAll('img')).forEach(img => {
+    const s = normalizeImgSrc(img.getAttribute('src'));
+    if(!s) return;
+    if(seen.has(s)) img.remove();
+    else seen.add(s);
+  });
+}
+
+/* ---------- Pré-visualização: adicionar, editar, excluir ---------- */
+function addPreviewItem(html){
+  const id = uid('p_');
+  previewItems.push({ id, html });
+  renderPreview();
+}
+
+function renderPreview(){
+  previewEl.innerHTML = '';
+  previewItems.forEach((item, idx) => {
+    const box = document.createElement('div');
+    box.className = 'previewItem';
+    box.dataset.id = item.id;
+
+    const toolbar = document.createElement('div'); toolbar.className='previewToolbar';
+    const btnEdit = document.createElement('button'); btnEdit.className='smallBtn'; btnEdit.textContent='✏️';
+    const btnDelete = document.createElement('button'); btnDelete.className='smallBtn danger'; btnDelete.textContent='🗑️';
+    const btnUp = document.createElement('button'); btnUp.className='smallBtn'; btnUp.textContent='↑';
+    const btnDown = document.createElement('button'); btnDown.className='smallBtn'; btnDown.textContent='↓';
+
+    toolbar.appendChild(btnUp); toolbar.appendChild(btnDown); toolbar.appendChild(btnEdit); toolbar.appendChild(btnDelete);
+
+    const editable = document.createElement('div');
+    editable.className = 'editableArea';
+    editable.innerHTML = item.html;
+    editable.setAttribute('contenteditable','false');
+
+    box.appendChild(toolbar);
+    box.appendChild(editable);
+
+    // handlers
+    btnEdit.addEventListener('click', ()=>{
+      const editing = editable.getAttribute('contenteditable') === 'true';
+      editable.setAttribute('contenteditable', editing ? 'false' : 'true');
+      editable.style.border = editing ? '1px dashed #d1e8ff' : '2px solid var(--accent)';
+      btnEdit.textContent = editing ? '✏️' : '💾';
+      if(editing){
+        // save changes
+        item.html = editable.innerHTML;
+      } else {
+        // focus for editing
+        setTimeout(()=> editable.focus(), 10);
+      }
+    });
+
+    btnDelete.addEventListener('click', ()=>{
+      if(!confirm('Remover esta questão da pré-visualização?')) return;
+      previewItems = previewItems.filter(p=>p.id !== item.id);
+      renderPreview();
+    });
+
+    btnUp.addEventListener('click', ()=>{
+      if(idx===0) return;
+      [previewItems[idx-1], previewItems[idx]] = [previewItems[idx], previewItems[idx-1]];
+      renderPreview();
+    });
+    btnDown.addEventListener('click', ()=>{
+      if(idx===previewItems.length-1) return;
+      [previewItems[idx+1], previewItems[idx]] = [previewItems[idx], previewItems[idx+1]];
+      renderPreview();
+    });
+
+    previewEl.appendChild(box);
+  });
+}
+
+/* ---------- Gerar DOC (.doc como HTML) ---------- */
+document.getElementById('generateBtn').addEventListener('click', ()=>{
+  if(previewItems.length === 0){
+    alert('Adicione ao menos uma questão à pré-visualização antes de gerar.');
+    return;
+  }
+
+  const escola = document.getElementById('escola').value || '';
+  const disciplina = document.getElementById('disciplina').value || '';
+  const turma = document.getElementById('turma').value || '';
+  const aluno = document.getElementById('aluno').value || '';
+  const data = document.getElementById('data').value || '';
+
+  const questoesHTML = previewItems.map((it, i) => {
+    const temp = document.createElement('div');
+    temp.innerHTML = it.html;
+    dedupeImagesInElement(temp);
+    return `<div class="questao"><strong>Questão ${i+1}:</strong><br>${temp.innerHTML}</div>`;
+  }).join('');
+
+  const docHtml = `
+  <html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Atividade Avaliativa</title>
+    <style>
+      @page { margin: 2cm; }
+      body { font-family: Arial, sans-serif; font-size: 12pt; line-height:1.45; color:#111; }
+      .cabecalho { text-align:center; margin-bottom:12px; }
+      .cabecalho h1 { margin:0; font-size:18pt; letter-spacing:0.6px; color:#003366; }
+      .meta { font-size:11pt; margin-top:6px; text-align:left; }
+      .linha { border-bottom:1px dotted #000; width:300px; display:inline-block; margin-left:4px; }
+      hr.sep { border:none; border-top:2px solid #000; margin:12px 0 18px; }
+      .conteudo { column-count:2; column-gap:40px; text-align:justify; }
+      .questao { break-inside:avoid; margin-bottom:18px; }
+      .questao strong { color:#003366; }
+      img { max-width:100%; height:auto; display:block; margin:8px auto; }
+    </style>
+  </head>
+  <body>
+    <div class="cabecalho">
+      <h1>${disciplina ? disciplina + ' — ' : ''}Avaliação</h1>
+      <div class="meta">
+        <p><strong>Escola:</strong> ${escola}</p>
+        <p><strong>Turma:</strong> ${turma} &nbsp;&nbsp;&nbsp; <strong>Data:</strong> ${data}</p>
+        <p><strong>Aluno:</strong> <span class="linha">${aluno || '&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;'}</span></p>
+      </div>
+    </div>
+    <hr class="sep"/>
+    <div class="conteudo">
+      ${questoesHTML}
+    </div>
+  </body>
+  </html>
+  `;
+
+  const blob = new Blob([docHtml], { type: "application/msword" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'avaliacao_personalizada.doc';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+/* ---------- pequenos utilitários ---------- */
+// torna elementos scrolláveis clicáveis para seleção, evita seleção global indesejada
+questionsList.addEventListener('mousedown', (e)=> e.stopPropagation());
+previewEl.addEventListener('mousedown', (e)=> e.stopPropagation());
+document.addEventListener('selectionchange', ()=>{/* opcional: pode-se mostrar dica */});
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
